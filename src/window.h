@@ -1,7 +1,10 @@
 #pragma once
 
+#include <QSettings>
 #include <QTimer>
 #include <QWidget>
+
+#include <optional>
 
 class DeepSeekClient;
 class QComboBox;
@@ -27,6 +30,7 @@ protected:
 private:
     void showForSelection(const QString &activationToken);
     void readWhenFocused();
+    void clearTranslation();
     void translateSelection();
     void translatePendingSelection();
     void showTranslation(const QString &translation, const QString &error, bool invalidKey);
@@ -35,6 +39,7 @@ private:
     DeepSeekClient &m_deepSeek;
     const bool m_once;
     const bool m_debug;
+    QSettings m_settings;
     QTextEdit *m_text;
     QTextEdit *m_translation;
     QLabel *m_status;
@@ -48,8 +53,7 @@ private:
     QString m_apiKey;
     QString m_selection;
     quint64 m_selectionRevision = 0;
-    quint64 m_translationRevision = 0;
-    int m_untranslatedWidth = 0;
+    std::optional<quint64> m_translationRevision;
     bool m_awaitingFocus = false;
     bool m_translationRunning = false;
     bool m_autoTranslatePending = false;

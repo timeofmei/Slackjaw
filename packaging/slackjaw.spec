@@ -1,8 +1,8 @@
 %global debug_package %{nil}
 
 Name:           slackjaw
-Version:        0.1.0
-Release:        2%{?dist}
+Version:        0.1.1
+Release:        1%{?dist}
 Summary:        Translate selected text on KDE Wayland
 License:        Unspecified
 Source0:        %{name}-%{version}.tar.gz

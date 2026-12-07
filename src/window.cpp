@@ -47,6 +47,8 @@ Window::Window(DeepSeekClient &deepSeek, bool once, bool debug)
     : m_deepSeek(deepSeek),
       m_once(once),
       m_debug(debug),
+      m_settings(QSettings::IniFormat, QSettings::UserScope,
+                 QGuiApplication::desktopFileName(), QStringLiteral("settings")),
       m_text(new QTextEdit(this)),
       m_translation(new QTextEdit(this)),
       m_status(new QLabel(this)),
@@ -78,6 +80,15 @@ Window::Window(DeepSeekClient &deepSeek, bool once, bool debug)
     m_target->setAccessibleName(tr("翻译目标语言"));
     m_target->addItem(tr("简体中文"), QStringLiteral("Simplified Chinese"));
     m_target->addItem(tr("英语"), QStringLiteral("English"));
+    const auto targetKey = QStringLiteral("translation/targetLanguage");
+    const int savedTarget = m_target->findData(m_settings.value(targetKey));
+    if (savedTarget >= 0)
+        m_target->setCurrentIndex(savedTarget);
+    connect(m_target, &QComboBox::currentIndexChanged, this, [this, targetKey] {
+        m_settings.setValue(targetKey, m_target->currentData());
+        m_settings.sync();
+        clearTranslation();
+    });
     auto *targetLabel = new QLabel(tr("目标语言："), this);
     targetLabel->setBuddy(m_target);
     m_translateButton->setEnabled(false);
@@ -122,14 +133,7 @@ void Window::trigger(bool autoTranslate, const QString &activationToken)
     ++m_selectionRevision;
     m_selection.clear();
     m_autoTranslatePending = autoTranslate && !m_apiKey.isEmpty();
-    m_translation->clear();
-    m_translation->hide();
-    if (m_untranslatedWidth > 0) {
-        m_text->setMinimumWidth(0);
-        resize(m_untranslatedWidth, height());
-        m_untranslatedWidth = 0;
-    }
-    m_heightTimer.start();
+    clearTranslation();
     m_translateButton->setEnabled(false);
     if (isVisible() && !m_once) {
         hide();
@@ -192,6 +196,13 @@ void Window::readWhenFocused()
     translatePendingSelection();
 }
 
+void Window::clearTranslation()
+{
+    m_translationRevision.reset();
+    m_translation->clear();
+    m_heightTimer.start();
+}
+
 void Window::translatePendingSelection()
 {
     if (m_autoTranslatePending && !m_translationRunning && !m_apiKey.isEmpty()
@@ -227,7 +238,6 @@ void Window::translateSelection()
     m_translateButton->setEnabled(false);
     m_translation->setPlainText(tr("正在翻译…"));
     if (m_translation->isHidden()) {
-        m_untranslatedWidth = width();
         const int sourceWidth = m_text->width();
         const int expandedWidth = width() + m_textRow->spacing() + sourceWidth;
         m_text->setMinimumWidth(sourceWidth);
@@ -235,7 +245,10 @@ void Window::translateSelection()
         resize(std::min(expandedWidth, screen()->availableGeometry().width()), height());
     }
     m_heightTimer.start();
-    m_deepSeek.translate(m_selection, m_target->currentData().toString(), m_apiKey);
+    const auto language = m_target->currentData().toString();
+    if (m_debug)
+        QTextStream(stderr) << "[slackjaw] 翻译目标：" << language << Qt::endl;
+    m_deepSeek.translate(m_selection, language, m_apiKey);
 }
 
 void Window::showTranslation(const QString &translation, const QString &error, bool invalidKey)
