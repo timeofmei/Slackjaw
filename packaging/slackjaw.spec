@@ -27,9 +27,7 @@ Press Alt+Shift+E to open the selection and translate it with a saved API key.
 %autosetup
 
 %build
-cmake -S . -B _build -G Ninja \
-    -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_INSTALL_PREFIX=%{_prefix}
+cmake -S . -B _build -G Ninja -DCMAKE_INSTALL_PREFIX=%{_prefix}
 cmake --build _build %{?_smp_mflags}
 
 %install

@@ -26,6 +26,8 @@ sudo pacman -S --needed gcc cmake ninja qt6-base qt6-wayland xdg-desktop-portal 
 
 ## 构建
 
+直接构建和打包默认使用 Release。工具链支持时，Release 会启用链接时优化（LTO）。调试时可在配置命令中传入 `-DCMAKE_BUILD_TYPE=Debug`。
+
 ```bash
 cmake -S . -B build -G Ninja
 cmake --build build
