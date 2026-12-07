@@ -49,3 +49,28 @@ cmake --install build --prefix "$HOME/.local"
 点击「翻译」并输入自己的 DeepSeek API Key。目标语言可选简体中文或英语。
 
 选区会在翻译时发送至 DeepSeek 官方 API，使用 `deepseek-flash`。API Key 以明文保存在 `${XDG_CONFIG_HOME:-$HOME/.config}/com.timeofmei.slackjaw/deepseek-api-key`。退出 Slackjaw 后删除该文件即可清除已保存的 Key。
+
+## 打包 Fedora RPM
+
+安装上面列出的 Fedora 依赖，再安装 RPM 打包工具和桌面入口校验工具。
+
+```bash
+sudo dnf install rpm-build desktop-file-utils
+```
+
+在仓库根目录运行以下命令。版本与发行号由 [RPM spec](packaging/slackjaw.spec) 定义。
+
+```bash
+rpm_topdir="$PWD/build/rpmbuild"
+spec="$PWD/packaging/slackjaw.spec"
+source_name="$(rpmspec -q --srpm --qf '%{name}-%{version}' "$spec")"
+
+mkdir -p "$rpm_topdir/SOURCES"
+tar --transform="s,^,$source_name/," -czf "$rpm_topdir/SOURCES/$source_name.tar.gz" \
+  CMakeLists.txt README.md cmake data src
+
+rpmbuild -bb --define "_topdir $rpm_topdir" \
+  --define 'source_date_epoch_from_changelog 0' "$spec"
+```
+
+生成的 RPM 位于 `build/rpmbuild/RPMS/<架构>/`。

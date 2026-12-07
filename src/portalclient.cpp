@@ -146,7 +146,10 @@ void PortalClient::response(uint code, const QVariantMap &results)
     }
 
     if (m_session.path().isEmpty()) {
-        m_session = qdbus_cast<QDBusObjectPath>(results.value(QStringLiteral("session_handle")));
+        const auto handle = results.value(QStringLiteral("session_handle"));
+        // The portal can return the session path as a string for compatibility.
+        m_session = handle.metaType() == QMetaType::fromType<QDBusObjectPath>()
+            ? handle.value<QDBusObjectPath>() : QDBusObjectPath(handle.toString());
         if (m_session.path().isEmpty()) {
             fail(tr("桌面未返回快捷键会话。"));
             return;

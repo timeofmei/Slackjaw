@@ -20,5 +20,6 @@ set_source_files_properties(${slackjaw_icon} PROPERTIES QT_RESOURCE_ALIAS slackj
 qt_add_resources(slackjaw app_assets PREFIX "/" FILES ${slackjaw_icon})
 
 install(TARGETS slackjaw RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES data/com.timeofmei.slackjaw.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+configure_file(cmake/InstallDesktopEntry.cmake.in InstallDesktopEntry.cmake @ONLY)
+install(SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/InstallDesktopEntry.cmake")
 install(DIRECTORY data/icons/ DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor)

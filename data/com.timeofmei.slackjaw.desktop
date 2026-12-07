@@ -1,15 +1,15 @@
 [Desktop Entry]
 Type=Application
-Version=1.0
 Name=Slackjaw
-GenericName=Read Selected Text
-GenericName[zh_CN]=读取选区
-Comment=Show the selected text of any window
-Comment[zh_CN]=把任意窗口里选中的文本显示出来
-Exec=slackjaw
+GenericName=Text Translator
+GenericName[zh_CN]=划词翻译
+Comment=Translate selected text with DeepSeek
+Comment[zh_CN]=用 DeepSeek 翻译选中的文本
+Exec=@SLACKJAW_DESKTOP_EXEC@
 Icon=com.timeofmei.slackjaw
 Terminal=false
-Categories=Utility;Accessibility;
-Keywords=selection;primary;read;text;translation;选区;划词;选中;翻译;取词;
+Categories=Utility;
+Keywords=selection;selected text;DeepSeek;
+Keywords[zh_CN]=划词;选区;选中文本;DeepSeek;
 StartupNotify=false
 X-KDE-StartupNotify=false

@@ -1,0 +1,22 @@
+set(bindir "@CMAKE_INSTALL_BINDIR@")
+set(datadir "@CMAKE_INSTALL_DATADIR@")
+cmake_path(ABSOLUTE_PATH bindir BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE)
+cmake_path(ABSOLUTE_PATH datadir BASE_DIRECTORY "${CMAKE_INSTALL_PREFIX}" NORMALIZE)
+
+set(executable "${bindir}/slackjaw")
+if(NOT executable MATCHES "^[-a-zA-Z0-9_./]+$")
+    # Quote the command argument, then escape backslashes for the desktop entry value.
+    string(REPLACE "%" "%%" executable "${executable}")
+    string(REPLACE "\\" "\\\\" executable "${executable}")
+    string(REPLACE "\"" "\\\"" executable "${executable}")
+    string(REPLACE "`" "\\`" executable "${executable}")
+    string(REPLACE "$" "\\$" executable "${executable}")
+    string(REPLACE "\\" "\\\\" executable "${executable}")
+    set(executable "\"${executable}\"")
+endif()
+
+set(SLACKJAW_DESKTOP_EXEC "${executable}")
+set(generated_entry "@CMAKE_CURRENT_BINARY_DIR@/com.timeofmei.slackjaw.desktop")
+configure_file("@CMAKE_CURRENT_SOURCE_DIR@/data/com.timeofmei.slackjaw.desktop"
+               "${generated_entry}" @ONLY)
+file(INSTALL DESTINATION "${datadir}/applications" TYPE FILE FILES "${generated_entry}")
